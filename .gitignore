@@ -8,6 +8,7 @@ apps/*/coverage/
 coverage/
 .turbo/
 .nx/
+*.tsbuildinfo
 .DS_Store
 *.log
 .env
