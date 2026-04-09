@@ -2,7 +2,7 @@ import React from 'react';
 import { Patient } from '../types';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
-import { MoreVertical, Trash2, User } from 'lucide-react';
+import { MoreVertical, Trash2 } from 'lucide-react';
 
 interface PatientCardProps {
   patient: Patient;
@@ -14,12 +14,25 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient, onDelete, onViewDeta
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const initials = `${patient.prenom} ${patient.nom}`.trim().split(' ').map(n => n[0]).join('');
 
+  const handleOpenDetails = () => {
+    onViewDetails?.(patient.id);
+  };
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -6, scale: 1.01 }}
       transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+      onClick={handleOpenDetails}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleOpenDetails();
+        }
+      }}
+      role="button"
+      tabIndex={0}
       className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 relative overflow-visible group hover:shadow-xl hover:shadow-blue-100/40 transition-all duration-300"
     >
       <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-50/0 via-blue-50/0 to-blue-100/0 group-hover:from-blue-50/40 group-hover:to-blue-100/30 transition-all duration-300" />
@@ -47,27 +60,27 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient, onDelete, onViewDeta
           </div>
           <div className="relative">
             <button 
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setIsMenuOpen(!isMenuOpen);
+              }}
               className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-xl transition-all"
             >
               <MoreVertical className="w-5 h-5" />
             </button>
             {isMenuOpen && (
               <>
-                <div className="fixed inset-0 z-10" onClick={() => setIsMenuOpen(false)} />
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-20">
+                <div className="fixed inset-0 z-10" onClick={(event) => {
+                  event.stopPropagation();
+                  setIsMenuOpen(false);
+                }} />
+                <div
+                  className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-20"
+                  onClick={(event) => event.stopPropagation()}
+                >
                   <button 
-                    onClick={() => {
-                      onViewDetails?.(patient.id);
-                      setIsMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm font-bold text-blue-600 hover:bg-blue-50 flex items-center gap-2 transition-colors"
-                  >
-                    <User className="w-4 h-4" />
-                    Voir les détails
-                  </button>
-                  <button 
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.stopPropagation();
                       onDelete?.(patient.id);
                       setIsMenuOpen(false);
                     }}
