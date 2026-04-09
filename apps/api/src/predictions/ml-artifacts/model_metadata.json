@@ -1,0 +1,47 @@
+{
+  "modelVersion": "fedavg-v1-seed42",
+  "trainingDate": "2026-04-05",
+  "numRounds": 14,
+  "earlyStoppingRound": true,
+  "features": [
+    "age",
+    "sexe",
+    "imc",
+    "glucose",
+    "tensionArterielle",
+    "grossesses",
+    "epaisseurPeau",
+    "insuline",
+    "pedigreeDiabetes"
+  ],
+  "decisionThreshold": 0.5,
+  "metrics": {
+    "hopital_a": {
+      "f1": 0.8,
+      "recall": 1.0,
+      "precision": 0.666,
+      "auc_roc": 1.0,
+      "accuracy": 0.985075
+    },
+    "hopital_b": {
+      "f1": 1.0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "auc_roc": 1.0,
+      "accuracy": 1.0
+    },
+    "hopital_c": {
+      "f1": 0.9011,
+      "recall": 0.82,
+      "precision": 1.0,
+      "auc_roc": 0.901099,
+      "accuracy": 0.865672
+    }
+  },
+  "globalMetrics": {
+    "averageF1": 0.9337,
+    "averageRecall": 0.94,
+    "averageAUC": 0.9674
+  },
+  "hospitals": ["HOSP_A", "HOSP_B", "HOSP_C"]
+}
