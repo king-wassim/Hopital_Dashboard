@@ -1,44 +1,76 @@
-# Monorepo Hospital
+# Hospital Platform Monorepo
 
-Monorepo local avec frontend React et backend NestJS + PostgreSQL.
+Monorepo full-stack for hospital operations with tenant-scoped access control and ML risk prediction.
 
-## Structure
+This project is designed to be portfolio-ready with clear architecture, quality gates, and CI.
 
-- `apps/web` : frontend Vite + React
-- `apps/api` : backend NestJS + PostgreSQL
-- `packages/shared` : types et contrats partagés à venir
+## Tech Stack
 
-## Démarrage local
+- Frontend: React 19 + Vite + TypeScript
+- Backend: NestJS + TypeScript + TypeORM
+- Database: PostgreSQL
+- ML Inference: Python runtime integrated from API
+- Monorepo: npm workspaces
 
-1. Installer les dépendances.
-   `npm install`
-2. Copier le fichier d'environnement.
-   `Copy-Item .env.example .env.local`
-3. Démarrer PostgreSQL avec la base `hospital`.
-4. Lancer le monorepo.
-   `npm run dev`
+## Monorepo Structure
 
-## Scripts utiles
+- `apps/web`: React client application
+- `apps/api`: NestJS backend service
+- `packages/shared`: shared contracts/types
+- `docs`: architecture and engineering docs
+
+## Quick Start (Local)
+
+1. Install dependencies:
+
+```powershell
+npm install
+```
+
+2. Copy environment file:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+3. Start PostgreSQL and create database `hospital`.
+4. Start web + API:
+
+```powershell
+npm run dev
+```
+
+## Quality Commands
+
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+npm run check
+npm run format:check
+```
+
+## Useful Scripts
 
 - `npm run dev:web`
 - `npm run dev:api`
-- `npm run build`
-- `npm run lint`
-- `npm run typecheck`
+- `npm run build:web`
+- `npm run build:api`
+- `npm run clean`
 
-## Login multi-hopital (Phase 1)
+## Multi-Tenant Auth (Phase 1)
 
-Le backend est configure en multi-tenant logique avec `hospitalId`.
+The backend uses logical multi-tenancy with `hospitalId` carried in JWT.
 
-- Hopitaux seeds: `HOSP_A`, `HOSP_B`, `HOSP_C`
-- Comptes de test:
-   - `admin.a@hospital.local` / `Passw0rdA!` / `HOSP_A`
-   - `admin.b@hospital.local` / `Passw0rdB!` / `HOSP_B`
-   - `admin.c@hospital.local` / `Passw0rdC!` / `HOSP_C`
+- Seed hospitals: `HOSP_A`, `HOSP_B`, `HOSP_C`
+- Test accounts:
+  - `admin.a@hospital.local` / `Passw0rdA!` / `HOSP_A`
+  - `admin.b@hospital.local` / `Passw0rdB!` / `HOSP_B`
+  - `admin.c@hospital.local` / `Passw0rdC!` / `HOSP_C`
 
-Apres login, toutes les routes `patients` sont filtrees par le `hospitalId` du token JWT.
+After login, `patients` routes are filtered by JWT `hospitalId`.
 
-## Variables .env recommandees
+## Environment Variables
 
 API (`apps/api`):
 
@@ -50,25 +82,28 @@ API (`apps/api`):
 - `DB_NAME=hospital`
 - `JWT_SECRET=change-this-in-real-env`
 - `JWT_EXPIRES_IN_SECONDS=43200`
-- `PYTHON_PATH=c:/Users/wassi/Documents/PPPP/.venv/Scripts/python.exe` (Windows)
+- `PYTHON_PATH=c:/Users/your-user/Documents/PPP/.venv/Scripts/python.exe` (Windows)
 
-WEB (`apps/web`):
+Web (`apps/web`):
 
 - `VITE_API_URL=http://localhost:3001`
 
-## IA prediction (runtime)
+## ML Prediction Integration
 
-- Le module IA est integre et expose:
-   - `POST /predictions/risk`
-   - `GET /predictions/model-info`
-- Pour installer les dependances Python d inference:
-   - `c:/Users/wassi/Documents/PPPP/.venv/Scripts/python.exe -m pip install -r apps/api/src/predictions/ml-artifacts/requirements.txt`
-- Important: verifier que `PYTHON_PATH` pointe vers le meme environnement Python ou les packages sont installes.
+Exposed endpoints:
 
-## Donnees PostgreSQL ordonnees
+- `POST /predictions/risk`
+- `GET /predictions/model-info`
 
-Important: une table PostgreSQL n a pas d ordre garanti sans `ORDER BY`.
-Pour afficher des donnees non melangees entre hopitaux, utilisez une requete triee:
+Install Python dependencies in the same environment referenced by `PYTHON_PATH`:
+
+```powershell
+c:/Users/your-user/Documents/PPP/.venv/Scripts/python.exe -m pip install -r apps/api/src/predictions/ml-artifacts/requirements.txt
+```
+
+## Data Consistency Notes
+
+PostgreSQL rows are unordered without `ORDER BY`.
 
 ```sql
 SELECT "hospitalId", "idPatient", nom, prenom, age
@@ -76,11 +111,16 @@ FROM patients
 ORDER BY "hospitalId" ASC, "idPatient" ASC;
 ```
 
-Si vous etes connecte en tant qu un hopital specifique via l API, vous ne verrez que les lignes de cet hopital.
+## Patient ID Rule
 
-## Regle ID patient par hopital
+- Patient ID must be unique within a hospital.
+- Example: if `D2JA` exists in `HOSP_A`, creating `D2JA` again in `HOSP_A` is rejected.
+- Returned message: `ID D2JA existe deja dans cet hopital (try again).`
+- Same ID can exist in a different hospital (for example `HOSP_B`).
 
-- L ID patient doit etre unique dans un meme hopital.
-- Exemple: si `D2JA` existe deja dans `HOSP_A`, un nouvel ajout de `D2JA` dans `HOSP_A` est refuse.
-- Message retourne: `ID D2JA existe deja dans cet hopital (try again).`
-- Le meme ID peut exister dans un autre hopital (ex: `HOSP_B`).
+## Engineering Docs
+
+- Architecture: `docs/ARCHITECTURE.md`
+- Contribution guide: `CONTRIBUTING.md`
+- Prediction integration details: `PREDICTION_INTEGRATION.md`
+- Python shell setup: `PYTHON_SHELL_SETUP.md`

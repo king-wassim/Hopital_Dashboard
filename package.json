@@ -2,6 +2,10 @@
   "name": "hospital-monorepo",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -19,9 +23,14 @@
     "typecheck:web": "npm run typecheck --workspace apps/web",
     "typecheck:api": "npm run typecheck --workspace apps/api",
     "typecheck": "npm run typecheck:web && npm run typecheck:api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "ci": "npm run check",
     "clean": "node -e \"const fs=require('fs'); ['apps/web/dist','apps/api/dist'].forEach((p)=>fs.rmSync(p,{recursive:true,force:true}));\""
   },
   "devDependencies": {
-    "concurrently": "^9.2.0"
+    "concurrently": "^9.2.0",
+    "prettier": "^3.5.3"
   }
 }
